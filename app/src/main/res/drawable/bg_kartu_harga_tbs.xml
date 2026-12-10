@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kartu Harga TBS Berlaku (Figma 09: gradient #E8892B -> #C0601A) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="#C0601A"
+        android:startColor="#E8892B" />
+    <corners android:radius="20dp" />
+</shape>

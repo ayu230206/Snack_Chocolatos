@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Form Tambah / Ubah Anggota (dipakai untuk POST dan PATCH) -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sikuda_latar"
+    tools:context=".anggota.FormAnggotaActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/sikuda_putih"
+        app:titleTextColor="@color/sikuda_teks"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@id/btnSimpan"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp">
+
+            <!-- No. Anggota -->
+            <TextView style="@style/LabelInputSikuda" android:text="No. Anggota" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutNoAnggota"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_tag">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputNoAnggota"
+                    style="@style/IsiInputSikuda"
+                    android:hint="KUD-0001"
+                    android:inputType="textCapCharacters"
+                    android:maxLength="10" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Nama -->
+            <TextView style="@style/LabelInputSikuda" android:text="Nama Lengkap" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutNama"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_person">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputNama"
+                    style="@style/IsiInputSikuda"
+                    android:hint="Nama sesuai KTP"
+                    android:inputType="textPersonName|textCapWords" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- NIK -->
+            <TextView style="@style/LabelInputSikuda" android:text="NIK" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutNik"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:counterEnabled="true"
+                app:counterMaxLength="16"
+                app:startIconDrawable="@drawable/ic_dokumen">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputNik"
+                    style="@style/IsiInputSikuda"
+                    android:hint="16 digit NIK"
+                    android:inputType="number"
+                    android:maxLength="16" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Telepon -->
+            <TextView style="@style/LabelInputSikuda" android:text="No. Telepon" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutTelepon"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_telepon">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputTelepon"
+                    style="@style/IsiInputSikuda"
+                    android:hint="08xxxxxxxxxx"
+                    android:inputType="phone"
+                    android:maxLength="15" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Alamat -->
+            <TextView style="@style/LabelInputSikuda" android:text="Alamat" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutAlamat"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_lokasi">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputAlamat"
+                    style="@style/IsiInputSikuda"
+                    android:text="Desa Lubuk Karya, Kec. Tapung"
+                    android:hint="Alamat anggota"
+                    android:inputType="textPostalAddress|textCapWords" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Tanggal masuk: klik untuk membuka kalender -->
+            <TextView style="@style/LabelInputSikuda" android:text="Tanggal Masuk" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutTanggal"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_kalender">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputTanggal"
+                    style="@style/IsiInputSikuda"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:hint="Pilih tanggal"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Status: Chip pilihan tunggal -->
+            <TextView android:id="@+id/labelStatus" style="@style/LabelInputSikuda" android:text="Status Anggota" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:checkedChip="@+id/chipAktif"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAktif"
+                    style="@style/ChipSikuda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Aktif" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPasif"
+                    style="@style/ChipSikuda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pasif" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipKeluar"
+                    style="@style/ChipSikuda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Keluar" />
+            </com.google.android.material.chip.ChipGroup>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSimpan"
+        style="@style/TombolPrimarySikuda"
+        android:layout_width="0dp"
+        android:layout_margin="16dp"
+        android:text="Simpan"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/sikuda_primary"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

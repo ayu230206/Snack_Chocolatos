@@ -43,8 +43,11 @@ class ProfilFragment : Fragment() {
         val username = sharedPref.getString("username", "pengguna") ?: "pengguna"
         val lastLogin = sharedPref.getString("lastLogin", "-")
 
-        binding.textNama.text = username
-        binding.textInisial.text = username.take(2).uppercase()
+        val nama = sharedPref.getString("nama", null) ?: username
+        binding.textNama.text = nama
+        // Inisial dari huruf depan 2 kata pertama, contoh "Hasan Basri" -> "HB"
+        binding.textInisial.text = nama.split(" ").filter { it.isNotEmpty() }.take(2)
+            .joinToString("") { it.first().uppercase() }
         binding.textUsername.text = username
         binding.textLastLogin.text = lastLogin
 

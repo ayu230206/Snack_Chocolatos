@@ -8,12 +8,17 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
+import com.example.anh_chocolatos.data.PasswordUtil
+import com.example.anh_chocolatos.data.api.ApiClient
+import com.example.anh_chocolatos.data.model.UserModel
 import com.example.anh_chocolatos.databinding.ActivityAuthBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 class AuthActivity : AppCompatActivity() {
 
@@ -41,46 +46,15 @@ class AuthActivity : AppCompatActivity() {
             setHomeAsUpIndicator(R.drawable.ic_arrow_back)
         }
 
-// ===== Tombol Masuk =====
+        // ===== Tombol Masuk =====
         binding.btnLogin.setOnClickListener {
             val username = binding.inputUsername.text.toString().trim()
-            val password = binding.inputPassword.text.toString().trim()
-
-            // Data hasil registrasi (Soal 2)
-            val regPref = getSharedPreferences("user_register", MODE_PRIVATE)
-            val savedUsername = regPref.getString("username", null)
-            val savedPassword = regPref.getString("password", null)
-
-            // Kondisi 1: username == password
-            val kondisi1 = username == password
-            // Kondisi 2: cocok dengan data SharedPreferences
-            val kondisi2 = savedUsername != null &&
-                    username == savedUsername && password == savedPassword
+            val password = binding.inputPassword.text.toString()  // tidak di-trim, sama seperti saat registrasi
 
             if (username.isEmpty() || password.isEmpty()) {
                 Toast.makeText(this, "Nama pengguna dan kata sandi wajib diisi", Toast.LENGTH_SHORT).show()
-
-            } else if (kondisi1 || kondisi2) {
-                // Login berhasil → simpan status login → Home
-                val waktuLogin = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID")).format(Date())
-                val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
-                val editor = sharedPref.edit()
-                editor.putBoolean("isLogin", true)
-                editor.putString("username", username)
-                editor.putString("lastLogin", waktuLogin)
-                editor.apply()
-
-                Toast.makeText(this, "Login berhasil, selamat datang $username", Toast.LENGTH_SHORT).show()
-                startActivity(Intent(this, BaseActivity::class.java))
-                finishAffinity()
-
             } else {
-                // Login gagal → MaterialAlertDialog
-                MaterialAlertDialogBuilder(this)
-                    .setTitle("Login Gagal")
-                    .setMessage("Username atau password salah, silahkan coba lagi")
-                    .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
-                    .show()
+                loginKeSupabase(username, password)
             }
         }
 
@@ -99,6 +73,59 @@ class AuthActivity : AppCompatActivity() {
             Snackbar.make(binding.root, "Login sidik jari belum tersedia", Snackbar.LENGTH_SHORT).show()
         }
     }
+    // Cek akun ke tabel users → GET /users?username=eq.x&password=eq.<hash>
+    private fun loginKeSupabase(username: String, password: String) {
+        setLoading(true)
+        lifecycleScope.launch {
+            try {
+                val hasil = ApiClient.userService.login(
+                    username = "eq.$username",
+                    password = "eq.${PasswordUtil.hash(password)}"
+                )
+                if (hasil.isNotEmpty()) {
+                    loginBerhasil(hasil.first())
+                } else {
+                    tampilkanLoginGagal()
+                }
+            } catch (e: Exception) {
+                Snackbar.make(binding.root, "Gagal terhubung ke server, periksa koneksi internet", Snackbar.LENGTH_LONG).show()
+            }
+            setLoading(false)
+        }
+    }
+
+    // Login berhasil → simpan status login → Home
+    private fun loginBerhasil(user: UserModel) {
+        val waktuLogin = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale("id", "ID")).format(Date())
+        val sharedPref = getSharedPreferences("user_pref", MODE_PRIVATE)
+        val editor = sharedPref.edit()
+        editor.putBoolean("isLogin", true)
+        editor.putLong("userId", user.id ?: 0L)
+        editor.putString("username", user.username)
+        editor.putString("nama", user.nama)
+        editor.putString("email", user.email)
+        editor.putString("lastLogin", waktuLogin)
+        editor.apply()
+
+        Toast.makeText(this, "Login berhasil, selamat datang ${user.nama}", Toast.LENGTH_SHORT).show()
+        startActivity(Intent(this, BaseActivity::class.java))
+        finishAffinity()
+    }
+
+    // Login gagal → MaterialAlertDialog
+    private fun tampilkanLoginGagal() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Login Gagal")
+            .setMessage("Username atau password salah, silahkan coba lagi")
+            .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
+
+    private fun setLoading(loading: Boolean) {
+        binding.btnLogin.isEnabled = !loading
+        binding.btnLogin.text = if (loading) "Memproses..." else "Masuk"
+    }
+
     // Agar tombol back di Toolbar berfungsi
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {

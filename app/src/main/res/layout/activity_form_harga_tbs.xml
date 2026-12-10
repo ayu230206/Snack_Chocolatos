@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Form Tambah / Ubah Harga TBS (POST dan PATCH) -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sikuda_latar"
+    tools:context=".hargatbs.FormHargaTbsActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="0dp"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/sikuda_putih"
+        app:titleTextColor="@color/sikuda_teks"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toTopOf="@id/btnSimpan"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp">
+
+            <!-- Periode berlaku: klik untuk memilih rentang tanggal -->
+            <TextView style="@style/LabelInputSikuda" android:text="Periode Berlaku" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutPeriode"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_kalender">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputPeriode"
+                    style="@style/IsiInputSikuda"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:focusable="false"
+                    android:hint="Pilih periode"
+                    android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Jenis kebun -->
+            <TextView style="@style/LabelInputSikuda" android:text="Jenis Kebun" />
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupJenis"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:checkedChip="@+id/chipPlasma"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPlasma"
+                    style="@style/ChipSikuda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Plasma" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipSwadaya"
+                    style="@style/ChipSikuda"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Swadaya" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Umur tanaman -->
+            <TextView style="@style/LabelInputSikuda" android:text="Umur Tanaman (tahun)" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutUmur"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_daun">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputUmur"
+                    style="@style/IsiInputSikuda"
+                    android:hint="3 – 25"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:text="9" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Harga per kg -->
+            <TextView style="@style/LabelInputSikuda" android:text="Harga per kg (Rp)" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutHarga"
+                style="@style/InputSikuda"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:startIconDrawable="@drawable/ic_tag">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputHarga"
+                    style="@style/IsiInputSikuda"
+                    android:hint="contoh: 3912"
+                    android:inputType="numberDecimal"
+                    android:maxLength="9" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/poppins_regular"
+                android:text="Harga sesuai penetapan Disbun Riau untuk periode tersebut."
+                android:textColor="@color/sikuda_abu"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSimpan"
+        style="@style/TombolPrimarySikuda"
+        android:layout_width="0dp"
+        android:layout_margin="16dp"
+        android:text="Simpan"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/sikuda_primary"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

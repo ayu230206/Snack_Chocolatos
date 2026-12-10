@@ -8,7 +8,8 @@
     android:layout_marginVertical="5dp"
     app:cardBackgroundColor="@color/sikuda_putih"
     app:cardCornerRadius="14dp"
-    app:cardElevation="1dp">
+    app:cardElevation="1dp"
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -69,5 +70,17 @@
             android:text="Aktif"
             android:textColor="@color/sikuda_kas_masuk"
             android:textSize="11sp" />
+
+        <!-- Menu titik tiga: Ubah / Hapus (PopupMenu) -->
+        <ImageView
+            android:id="@+id/idBtnMenu"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="-6dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Menu anggota"
+            android:padding="6dp"
+            android:src="@drawable/ic_more_vertical" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

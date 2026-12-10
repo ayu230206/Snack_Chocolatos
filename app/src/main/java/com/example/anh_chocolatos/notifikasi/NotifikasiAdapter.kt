@@ -1,68 +1,105 @@
 package com.example.anh_chocolatos.notifikasi
 
-import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
+import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.example.anh_chocolatos.data.model.NotifikasiModel
 import com.example.anh_chocolatos.databinding.ItemNotifikasiBinding
-import com.google.android.material.snackbar.Snackbar
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
-// Adapter penghubung data (NotifikasiModel) dengan tampilan per item (item_notifikasi.xml)
+// Pertemuan 12: RecyclerView.Adapter (pengganti ArrayAdapter/ListView)
 class NotifikasiAdapter(
-    context: Context,
-    private val notifikasiList: List<NotifikasiModel>
-) : ArrayAdapter<NotifikasiModel>(context, 0, notifikasiList) {
+    private val onKlik: (NotifikasiModel) -> Unit
+) : RecyclerView.Adapter<NotifikasiAdapter.NotifViewHolder>() {
 
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val binding: ItemNotifikasiBinding = ItemNotifikasiBinding.inflate(LayoutInflater.from(context), parent, false)
-        val view = binding.root
+    private val notifikasiList = ArrayList<NotifikasiModel>()
 
+    inner class NotifViewHolder(val binding: ItemNotifikasiBinding) : RecyclerView.ViewHolder(binding.root)
+
+    fun setData(data: List<NotifikasiModel>) {
+        notifikasiList.clear()
+        notifikasiList.addAll(data)
+        notifyDataSetChanged()
+    }
+
+    // Ubah status satu item jadi sudah dibaca tanpa memuat ulang semua data
+    fun tandaiDibaca(id: Long?) {
+        val index = notifikasiList.indexOfFirst { it.id == id }
+        if (index >= 0) {
+            notifikasiList[index] = notifikasiList[index].copy(sudahDibaca = true)
+            notifyItemChanged(index)
+        }
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): NotifViewHolder {
+        val binding = ItemNotifikasiBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return NotifViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: NotifViewHolder, position: Int) {
         val data = notifikasiList[position]
+        val context = holder.itemView.context
 
-        // Judul grup hanya muncul di item pertama tiap grup (Hari ini, Kemarin, ...)
-        val grupSebelumnya = if (position > 0) notifikasiList[position - 1].grup else null
-        binding.textGrup.text = data.grup
-        binding.textGrup.visibility = if (data.grup != grupSebelumnya) View.VISIBLE else View.GONE
+        with(holder.binding) {
+            // Judul grup hanya di item pertama tiap grup (Hari ini, Kemarin, ...)
+            val grup = grupDari(data.createdAt)
+            val grupSebelumnya = if (position > 0) grupDari(notifikasiList[position - 1].createdAt) else null
+            textGrup.text = grup
+            textGrup.visibility = if (grup != grupSebelumnya) View.VISIBLE else View.GONE
 
-        // Muat ikon dengan Glide
-        Glide.with(context)
-            .load(data.ikon)
-            .into(binding.imgIkon)
+            // Ikon (Glide) + warna sesuai kolom "ikon"
+            val ikon = NotifikasiIkon.dari(data.ikon)
+            Glide.with(context).load(ikon.gambar).into(imgIkon)
+            imgIkon.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, ikon.warnaLatar))
+            ImageViewCompat.setImageTintList(imgIkon, ColorStateList.valueOf(ContextCompat.getColor(context, ikon.warnaIkon)))
 
-        // Warna kotak ikon dan warna ikon sesuai jenis notifikasi
-        binding.imgIkon.backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(context, data.warnaLatar))
-        ImageViewCompat.setImageTintList(
-            binding.imgIkon,
-            ColorStateList.valueOf(ContextCompat.getColor(context, data.warnaIkon))
-        )
+            textJudul.text = data.judul
+            textPesan.text = data.pesan
+            textWaktu.text = waktuDari(data.createdAt)
 
-        binding.textJudul.text = data.judul
-        binding.textPesan.text = data.pesan
-        binding.textWaktu.text = data.waktu
+            // Belum dibaca -> garis hijau + titik merah
+            val tebalGaris = (1 * context.resources.displayMetrics.density).toInt()
+            cardNotifikasi.strokeWidth = if (data.sudahDibaca) 0 else tebalGaris
+            viewBelumDibaca.visibility = if (data.sudahDibaca) View.GONE else View.VISIBLE
 
-        // Belum dibaca -> garis hijau dan titik merah, sudah dibaca -> polos
-        val tebalGaris = (1 * context.resources.displayMetrics.density).toInt()
-        binding.cardNotifikasi.strokeWidth = if (data.sudahDibaca) 0 else tebalGaris
-        binding.viewBelumDibaca.visibility = if (data.sudahDibaca) View.GONE else View.VISIBLE
+            cardNotifikasi.setOnClickListener { onKlik(data) }
+        }
+    }
 
-        // OnClick diterapkan di Adapter (sesuai materi)
-        binding.cardNotifikasi.setOnClickListener {
-            data.sudahDibaca = true
-            notifyDataSetChanged()
+    override fun getItemCount(): Int = notifikasiList.size
 
-            Snackbar.make(
-                parent,
-                "${data.judul}: ${data.pesan}",
-                Snackbar.LENGTH_SHORT
-            ).show()
+    companion object {
+        private val zona: ZoneId = ZoneId.of("Asia/Jakarta")
+        private val localeId: Locale = Locale.forLanguageTag("id-ID")
+        private val fmtJam = DateTimeFormatter.ofPattern("HH:mm")
+        private val fmtTanggalPanjang = DateTimeFormatter.ofPattern("d MMMM yyyy", localeId)
+
+        private fun waktuLokal(createdAt: String?) =
+            createdAt?.let { runCatching { OffsetDateTime.parse(it).atZoneSameInstant(zona) }.getOrNull() }
+
+        // "Hari ini" / "Kemarin" / "Minggu ini" / "30 September 2026"
+        fun grupDari(createdAt: String?): String {
+            val waktu = waktuLokal(createdAt) ?: return "Lainnya"
+            val selisihHari = ChronoUnit.DAYS.between(waktu.toLocalDate(), LocalDate.now(zona))
+            return when {
+                selisihHari == 0L -> "Hari ini"
+                selisihHari == 1L -> "Kemarin"
+                selisihHari in 2..6 -> "Minggu ini"
+                else -> waktu.format(fmtTanggalPanjang)
+            }
         }
 
-        return view
+        // Jam di kanan atas kartu, contoh "10:24"
+        fun waktuDari(createdAt: String?): String = waktuLokal(createdAt)?.format(fmtJam) ?: ""
     }
 }

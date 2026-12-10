@@ -1,5 +1,6 @@
 package com.example.anh_chocolatos.anggota.detail
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -9,6 +10,11 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.anh_chocolatos.R
 import com.example.anh_chocolatos.databinding.ActivityDetailAnggotaBinding
 import com.google.android.material.tabs.TabLayoutMediator
+import androidx.lifecycle.lifecycleScope
+import com.example.anh_chocolatos.data.Format
+import com.example.anh_chocolatos.data.api.ApiClient
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 class DetailAnggotaActivity : AppCompatActivity() {
 
@@ -19,6 +25,14 @@ class DetailAnggotaActivity : AppCompatActivity() {
         const val EXTRA_NAMA = "extra_nama"
         const val EXTRA_NIK = "extra_nik"
         const val EXTRA_STATUS = "extra_status"
+        const val EXTRA_ID = "extra_id"
+        const val EXTRA_NO_ANGGOTA = "extra_no_anggota"
+        const val EXTRA_TELEPON = "extra_telepon"
+        const val EXTRA_ALAMAT = "extra_alamat"
+
+        // Dipakai oleh fragment tab untuk mengambil id anggota yang sedang dibuka
+        fun anggotaIdDari(activity: Activity): Long? =
+            activity.intent.getLongExtra(EXTRA_ID, -1L).takeIf { it > 0 }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,6 +56,7 @@ class DetailAnggotaActivity : AppCompatActivity() {
         val nik = intent.getStringExtra(EXTRA_NIK) ?: "1406 0318 7905 0457"
         val status = intent.getStringExtra(EXTRA_STATUS) ?: "Aktif"
         tampilkanProfil(nama, nik, status)
+        muatStatistik()
 
         // 1. Inisialisasi Adapter
         val tabsAdapter = DetailAnggotaTabsAdapter(this)
@@ -70,10 +85,10 @@ class DetailAnggotaActivity : AppCompatActivity() {
             .filter { it.isNotEmpty() }
             .take(2)
             .joinToString("") { it.first().uppercase() }
-        binding.textNoAnggota.text = "KUD-$empatAkhir"
+        binding.textNoAnggota.text = intent.getStringExtra(EXTRA_NO_ANGGOTA) ?: "KUD-$empatAkhir"
         binding.textNik.text = "NIK ${nikAngka.take(4)} •••• •••• $empatAkhir"
-        binding.textTelepon.text = "0812-7xxx-$empatAkhir"
-        binding.textAlamat.text = "Desa Lubuk Karya, Kec. Tapung"
+        binding.textTelepon.text = intent.getStringExtra(EXTRA_TELEPON) ?: "-"
+        binding.textAlamat.text = intent.getStringExtra(EXTRA_ALAMAT) ?: "-"
 
         // Warna badge status sama seperti di Data Anggota
         binding.textStatus.text = status
@@ -87,8 +102,43 @@ class DetailAnggotaActivity : AppCompatActivity() {
                 binding.textStatus.setTextColor(ContextCompat.getColor(this, R.color.sikuda_accent))
             }
             else -> {
-                binding.textStatus.setBackgroundResource(R.drawable.bg_kotak_keluar)
-                binding.textStatus.setTextColor(ContextCompat.getColor(this, R.color.sikuda_kas_keluar))
+                binding.textStatus.setBackgroundResource(R.drawable.bg_badge_keluar)
+                binding.textStatus.setTextColor(ContextCompat.getColor(this, R.color.sikuda_abu))
+            }
+        }
+    }
+
+    // Statistik kartu profil dari semua transaksi anggota -> GET /transaksi?anggota_id=eq.x
+    private fun muatStatistik() {
+        val anggotaId = anggotaIdDari(this) ?: return
+        lifecycleScope.launch {
+            try {
+                val semua = ApiClient.transaksiService.getSemuaByAnggota("eq.$anggotaId")
+
+                // Saldo simpanan = setoran - pengambilan
+                val simpanan = semua.filter { it.jenis == "Simpanan" }
+                val saldo = simpanan.filter { it.arah == "masuk" }.sumOf { it.nominal } -
+                        simpanan.filter { it.arah == "keluar" }.sumOf { it.nominal }
+                binding.textStatSimpanan.text = Format.rupiahSingkat(saldo)
+
+                // TBS & dana diterima pada bulan penjualan terakhir (Figma: "TBS Sep")
+                val penjualan = semua.filter { it.jenis == "Penjualan TBS" }
+                val bulanTerakhir = penjualan.firstOrNull()?.tanggal?.take(7)   // yyyy-MM
+                if (bulanTerakhir == null) {
+                    binding.textStatTbs.text = "0 kg"
+                    binding.textStatDana.text = "Rp0"
+                } else {
+                    val bulanIni = penjualan.filter { it.tanggal.startsWith(bulanTerakhir) }
+                    binding.labelStatTbs.text = "TBS ${Format.bulanSingkat(bulanIni.first().tanggal)}"
+                    binding.textStatTbs.text = "${Format.angka(bulanIni.sumOf { it.beratKg ?: 0.0 })} kg"
+                    binding.textStatDana.text = Format.rupiahSingkat(bulanIni.sumOf { it.nominal })
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                binding.textStatSimpanan.text = "-"
+                binding.textStatTbs.text = "-"
+                binding.textStatDana.text = "-"
             }
         }
     }

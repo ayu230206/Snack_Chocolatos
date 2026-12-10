@@ -487,8 +487,10 @@
                     </LinearLayout>
                 </FrameLayout>
 
-                <!-- Kartu Harga TBS -->
+                <!-- Kartu Harga TBS (klik -> Riwayat Harga TBS) -->
                 <FrameLayout
+                    android:id="@+id/cardHargaTbs"
+                    android:foreground="?attr/selectableItemBackground"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_margin="6dp"

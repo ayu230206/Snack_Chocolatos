@@ -24,12 +24,39 @@
         app:layout_constraintVertical_bias="0"
         app:strokeWidth="0dp">
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvRiwayat"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipToPadding="false"
-            android:paddingVertical="6dp" />
+            android:minHeight="96dp">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvRiwayat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:paddingVertical="6dp" />
+
+            <!-- Loading saat mengambil riwayat dari API -->
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/sikuda_primary"
+                android:visibility="gone" />
+
+            <!-- Tampil jika anggota belum punya riwayat -->
+            <TextView
+                android:id="@+id/textKosong"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:fontFamily="@font/poppins_regular"
+                android:text="Belum ada riwayat"
+                android:textColor="@color/sikuda_abu"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </FrameLayout>
     </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

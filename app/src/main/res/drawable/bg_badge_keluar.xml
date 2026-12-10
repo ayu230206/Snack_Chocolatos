@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Badge status "Keluar" (Style Guide Figma: #EDF1EF, radius 11) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/sikuda_tint_abu" />
+    <corners android:radius="11dp" />
+</shape>

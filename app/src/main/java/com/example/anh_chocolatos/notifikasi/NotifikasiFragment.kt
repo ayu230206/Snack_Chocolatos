@@ -7,9 +7,15 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.anh_chocolatos.R
+import com.example.anh_chocolatos.data.api.ApiClient
+import com.example.anh_chocolatos.data.model.NotifikasiModel
 import com.example.anh_chocolatos.databinding.FragmentNotifikasiBinding
-import com.google.android.material.chip.Chip
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class NotifikasiFragment : Fragment() {
 
@@ -19,52 +25,14 @@ class NotifikasiFragment : Fragment() {
 
     private lateinit var adapter: NotifikasiAdapter
 
-    // Kategori yang sedang dipilih di ChipGroup ("Semua", "Transaksi", "Harga TBS", "Anggota")
-    private var kategoriAktif = "Semua"
+    // Kategori Chip yang dipilih: null = Semua, atau "Transaksi" / "Harga TBS" / "Anggota"
+    private var kategoriAktif: String? = null
+    private var muatJob: Job? = null
 
-    // List data notifikasi (dummy sesuai desain Figma)
-    private val notifikasiList = listOf(
-        // ===== Hari ini =====
-        NotifikasiModel("Kas keluar besar tercatat", "Penyaluran dana Rp12.500.000 untuk 25 anggota oleh Admin Keuangan.",
-            "10:24", "Hari ini", "Transaksi", R.drawable.ic_peringatan, R.color.sikuda_tint_merah, R.color.sikuda_kas_keluar, false),
-        NotifikasiModel("Penjualan TBS besar", "Rudi Hartono setor 2.140 kg senilai Rp8,37 jt.",
-            "09:15", "Hari ini", "Transaksi", R.drawable.ic_panah_masuk, R.color.sikuda_hijau_soft, R.color.sikuda_kas_masuk, false),
-        NotifikasiModel("Harga TBS baru ditetapkan", "Rp3.912/kg untuk periode 30 Sep – 6 Okt 2026 (turun Rp18/kg).",
-            "08:00", "Hari ini", "Harga TBS", R.drawable.ic_tag, R.color.sikuda_tint_oranye, R.color.sikuda_accent, false),
-        NotifikasiModel("3 pendaftar baru", "Admin Anggota sedang memeriksa berkas KK, KTP & surat pernyataan.",
-            "07:45", "Hari ini", "Anggota", R.drawable.ic_anggota, R.color.sikuda_tint_biru, R.color.sikuda_info, false),
-        NotifikasiModel("Anggota baru diterima", "Dewi Lestari resmi menjadi anggota (KUD-1180).",
-            "07:30", "Hari ini", "Anggota", R.drawable.ic_anggota_terima, R.color.sikuda_hijau_soft, R.color.sikuda_primary, true),
-
-        // ===== Kemarin =====
-        NotifikasiModel("Laporan September siap", "Laporan kas 1–29 Sep 2026 sudah bisa diunduh sebagai PDF.",
-            "17:00", "Kemarin", "Transaksi", R.drawable.ic_dokumen, R.color.sikuda_hijau_soft, R.color.sikuda_primary, true),
-        NotifikasiModel("Simpanan wajib masuk", "Rp2.400.000 dari 48 anggota tercatat hari ini.",
-            "15:12", "Kemarin", "Transaksi", R.drawable.ic_koin, R.color.sikuda_hijau_soft, R.color.sikuda_primary, true),
-        NotifikasiModel("Gaji karyawan dibayar", "Kas keluar Rp8.000.000 untuk 4 karyawan.",
-            "11:00", "Kemarin", "Transaksi", R.drawable.ic_panah_keluar, R.color.sikuda_tint_merah, R.color.sikuda_kas_keluar, true),
-
-        // ===== Minggu ini =====
-        NotifikasiModel("Harga CPO melemah", "CPO Rp15.526/kg, harga TBS diperkirakan turun tipis.",
-            "29 Sep", "Minggu ini", "Harga TBS", R.drawable.ic_tren_turun, R.color.sikuda_tint_oranye, R.color.sikuda_accent, true),
-        NotifikasiModel("5 anggota jadi pasif", "Tidak menjual TBS lebih dari 3 bulan.",
-            "28 Sep", "Minggu ini", "Anggota", R.drawable.ic_jam, R.color.sikuda_tint_oranye, R.color.sikuda_accent, true),
-        NotifikasiModel("Anggota keluar", "Suparman keluar, simpanan Rp350.000 dikembalikan.",
-            "28 Sep", "Minggu ini", "Anggota", R.drawable.ic_anggota_keluar, R.color.sikuda_tint_abu, R.color.sikuda_teks_2, true),
-
-        // ===== Minggu lalu =====
-        NotifikasiModel("Harga TBS baru ditetapkan", "Rp3.931/kg periode 23 – 29 Sep 2026 (naik Rp1/kg).",
-            "23 Sep", "Minggu lalu", "Harga TBS", R.drawable.ic_tag, R.color.sikuda_tint_oranye, R.color.sikuda_accent, true),
-        NotifikasiModel("Harga TBS baru ditetapkan", "Rp3.930/kg periode 16 – 22 Sep 2026 (turun Rp47/kg).",
-            "16 Sep", "Minggu lalu", "Harga TBS", R.drawable.ic_tag, R.color.sikuda_tint_oranye, R.color.sikuda_accent, true)
-    )
-
-    // Dipanggil saat Fragment membuat tampilannya
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        // Hubungkan layout fragment_notifikasi.xml ke Fragment ini (versi binding)
+    ): View {
         _binding = FragmentNotifikasiBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -78,38 +46,83 @@ class NotifikasiFragment : Fragment() {
             setDisplayShowTitleEnabled(false)
         }
 
-        // Terapkan NotifikasiAdapter ke ListView (awal: kategori Semua)
-        tampilkanNotifikasi()
+        // RecyclerView + Adapter
+        adapter = NotifikasiAdapter { notif -> bukaNotifikasi(notif) }
+        binding.rvNotifikasi.adapter = adapter
 
-        // ChipGroup: deteksi Chip mana yang dipilih (sesuai materi)
-        binding.chipGroupFilter.setOnCheckedStateChangeListener { group, checkedIds ->
-            val selectedChipId = checkedIds.firstOrNull() // Ambil ID chip yang dipilih
-            if (selectedChipId != null) {
-                val chip = group.findViewById<Chip>(selectedChipId)
-                // Logika filter: teks chip = kategori notifikasi
-                kategoriAktif = chip.text.toString()
-                tampilkanNotifikasi()
+        // ChipGroup filter -> GET /notifikasi?kategori=eq.<kategori>
+        binding.chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            kategoriAktif = when (checkedIds.firstOrNull()) {
+                R.id.chipTransaksi -> "Transaksi"
+                R.id.chipHargaTbs -> "Harga TBS"
+                R.id.chipAnggota -> "Anggota"
+                else -> null
             }
+            muatNotifikasi()
         }
 
-        // "Tandai dibaca" -> semua notifikasi jadi sudah dibaca
-        binding.textTandaiDibaca.setOnClickListener {
-            notifikasiList.forEach { it.sudahDibaca = true }
-            adapter.notifyDataSetChanged()
-            Toast.makeText(requireContext(), "Semua notifikasi ditandai dibaca", Toast.LENGTH_SHORT).show()
+        // "Tandai dibaca" -> PATCH /notifikasi?sudah_dibaca=eq.false
+        binding.textTandaiDibaca.setOnClickListener { tandaiSemuaDibaca() }
+
+        muatNotifikasi()
+    }
+
+    // ================= READ =================
+    private fun muatNotifikasi() {
+        muatJob?.cancel()
+        muatJob = viewLifecycleOwner.lifecycleScope.launch {
+            binding.progressBar.visibility = View.VISIBLE
+            binding.textKosong.visibility = View.GONE
+            try {
+                val data = ApiClient.notifikasiService.getNotifikasi(kategori = kategoriAktif?.let { "eq.$it" })
+                adapter.setData(data)
+                binding.textKosong.visibility = if (data.isEmpty()) View.VISIBLE else View.GONE
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Snackbar.make(binding.root, "Gagal memuat notifikasi", Snackbar.LENGTH_LONG)
+                    .setAction("Coba lagi") { muatNotifikasi() }
+                    .show()
+            } finally {
+                binding.progressBar.visibility = View.GONE
+            }
         }
     }
 
-    // Tampilkan notifikasi sesuai kategori Chip yang dipilih
-    private fun tampilkanNotifikasi() {
-        val daftarTampil = if (kategoriAktif == "Semua") {
-            notifikasiList
-        } else {
-            notifikasiList.filter { it.kategori == kategoriAktif }
-        }
+    // ================= UPDATE (PATCH) =================
+    // Klik satu notifikasi -> tampilkan isinya, lalu tandai dibaca jika belum
+    private fun bukaNotifikasi(notif: NotifikasiModel) {
+        Snackbar.make(binding.root, "${notif.judul}: ${notif.pesan}", Snackbar.LENGTH_LONG).show()
+        if (notif.sudahDibaca) return
 
-        adapter = NotifikasiAdapter(requireContext(), daftarTampil)
-        binding.listNotifikasiItems.adapter = adapter
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val response = ApiClient.notifikasiService.tandaiDibaca("eq.${notif.id}")
+                if (response.isSuccessful) adapter.tandaiDibaca(notif.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), "Gagal menandai dibaca", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun tandaiSemuaDibaca() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val response = ApiClient.notifikasiService.tandaiSemuaDibaca()
+                if (response.isSuccessful) {
+                    Toast.makeText(requireContext(), "Semua notifikasi ditandai dibaca", Toast.LENGTH_SHORT).show()
+                    muatNotifikasi()
+                } else {
+                    Toast.makeText(requireContext(), "Gagal (kode ${response.code()})", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), "Gagal, periksa koneksi internet", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     override fun onDestroyView() {

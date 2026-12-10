@@ -19,17 +19,139 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Chip filter status (Figma 11, 32–34): GET /anggota?status=eq.Aktif -->
+    <HorizontalScrollView
+        android:id="@+id/scrollChip"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:checkedChip="@+id/chipSemua"
+            app:chipSpacingHorizontal="8dp"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSemua"
+                style="@style/ChipSikuda"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Semua" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipAktif"
+                style="@style/ChipSikuda"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Aktif" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipPasif"
+                style="@style/ChipSikuda"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pasif" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipKeluar"
+                style="@style/ChipSikuda"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Keluar" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/textJudulDaftar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="Daftar Anggota"
+        android:textColor="@color/sikuda_teks"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toStartOf="@id/textJumlah"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/scrollChip" />
+
+    <TextView
+        android:id="@+id/textJumlah"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:fontFamily="@font/poppins_regular"
+        android:text="0 anggota"
+        android:textColor="@color/sikuda_abu"
+        android:textSize="12sp"
+        app:layout_constraintBaseline_toBaselineOf="@id/textJudulDaftar"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Tutorial: RecyclerView idRVCourses -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/idRVAnggota"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginTop="6dp"
         android:clipToPadding="false"
-        android:paddingVertical="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="96dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+        app:layout_constraintTop_toBottomOf="@id/textJudulDaftar" />
+
+    <!-- ProgressBar saat memuat data dari API (Figma 11) -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/sikuda_primary"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/idRVAnggota"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/idRVAnggota" />
+
+    <!-- Tampil jika data kosong / tidak ditemukan -->
+    <TextView
+        android:id="@+id/textKosong"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/poppins_regular"
+        android:gravity="center"
+        android:text="Data anggota tidak ditemukan"
+        android:textColor="@color/sikuda_abu"
+        android:textSize="13sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/idRVAnggota"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/idRVAnggota" />
+
+    <!-- FAB tambah anggota (materi P13: FAB di kanan bawah) -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabTambahAnggota"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="20dp"
+        android:contentDescription="Tambah anggota"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/sikuda_primary"
+        app:tint="@color/sikuda_putih"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

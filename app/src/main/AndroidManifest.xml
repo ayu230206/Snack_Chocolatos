@@ -64,6 +64,17 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".hargatbs.HargaTbsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".hargatbs.FormHargaTbsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".anggota.FormAnggotaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".anggota.detail.DetailAnggotaActivity"
             android:exported="false" />
         <activity
