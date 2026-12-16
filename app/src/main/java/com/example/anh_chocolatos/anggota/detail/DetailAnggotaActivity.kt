@@ -1,6 +1,8 @@
 package com.example.anh_chocolatos.anggota.detail
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -10,6 +12,10 @@ import androidx.core.view.WindowInsetsCompat
 import com.example.anh_chocolatos.R
 import com.example.anh_chocolatos.databinding.ActivityDetailAnggotaBinding
 import com.google.android.material.tabs.TabLayoutMediator
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.example.anh_chocolatos.anggota.qr.QrUtil
+import com.example.anh_chocolatos.data.model.AnggotaModel
+import com.example.anh_chocolatos.databinding.BottomSheetQrAnggotaBinding
 import androidx.lifecycle.lifecycleScope
 import com.example.anh_chocolatos.data.Format
 import com.example.anh_chocolatos.data.api.ApiClient
@@ -33,6 +39,18 @@ class DetailAnggotaActivity : AppCompatActivity() {
         // Dipakai oleh fragment tab untuk mengambil id anggota yang sedang dibuka
         fun anggotaIdDari(activity: Activity): Long? =
             activity.intent.getLongExtra(EXTRA_ID, -1L).takeIf { it > 0 }
+
+        // Intent ke Detail Anggota dari satu data anggota (dipakai Data Anggota & Scan QR)
+        fun buatIntent(context: Context, anggota: AnggotaModel): Intent =
+            Intent(context, DetailAnggotaActivity::class.java).apply {
+                putExtra(EXTRA_ID, anggota.id)
+                putExtra(EXTRA_NAMA, anggota.nama)
+                putExtra(EXTRA_NIK, anggota.nik)
+                putExtra(EXTRA_STATUS, anggota.status)
+                putExtra(EXTRA_NO_ANGGOTA, anggota.noAnggota)
+                putExtra(EXTRA_TELEPON, anggota.telepon)
+                putExtra(EXTRA_ALAMAT, anggota.alamat)
+            }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +68,7 @@ class DetailAnggotaActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)
         binding.btnKembali.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.btnQr.setOnClickListener { tampilkanQrAnggota() }
 
         // Data anggota yang diklik di Data Anggota
         val nama = intent.getStringExtra(EXTRA_NAMA) ?: "Budi Santoso"
@@ -141,5 +160,20 @@ class DetailAnggotaActivity : AppCompatActivity() {
                 binding.textStatDana.text = "-"
             }
         }
+    }
+
+    // Pertemuan 14: QR kartu anggota (ZXing) dalam BottomSheetDialog
+    private fun tampilkanQrAnggota() {
+        val noAnggota = binding.textNoAnggota.text.toString()
+        val sheet = BottomSheetDialog(this)
+        val sheetBinding = BottomSheetQrAnggotaBinding.inflate(layoutInflater)
+        sheetBinding.textNamaQr.text = binding.textNama.text
+        sheetBinding.textNoAnggotaQr.text = noAnggota
+        sheetBinding.ivQrCode.setImageBitmap(QrUtil.createQR(noAnggota))
+        sheetBinding.btnTutupQr.setOnClickListener { sheet.dismiss() }
+        sheet.setContentView(sheetBinding.root)
+        sheet.window?.findViewById<android.view.View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundResource(android.R.color.transparent)
+        sheet.show()
     }
 }

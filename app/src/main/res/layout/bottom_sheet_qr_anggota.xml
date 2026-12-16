@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pertemuan 14: QR kartu anggota (Generate QR Code dengan ZXing) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="24dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="5dp"
+        android:background="@drawable/bg_handle_sheet" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:text="QR Kartu Anggota"
+        android:textColor="@color/sikuda_teks"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/textNamaQr"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/poppins_medium"
+        android:text="Budi Santoso"
+        android:textColor="@color/sikuda_teks_2"
+        android:textSize="14sp" />
+
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_kotak_qr"
+        android:padding="14dp">
+
+        <ImageView
+            android:id="@+id/ivQrCode"
+            android:layout_width="230dp"
+            android:layout_height="230dp"
+            android:contentDescription="QR kartu anggota"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/textNoAnggotaQr"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_chip_hijau"
+        android:fontFamily="@font/poppins_semibold"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="4dp"
+        android:text="KUD-0457"
+        android:textColor="@color/sikuda_primary"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/poppins_regular"
+        android:gravity="center"
+        android:text="Scan QR ini dari menu Data Anggota\nuntuk membuka profil anggota dengan cepat."
+        android:textColor="@color/sikuda_abu"
+        android:textSize="12sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnTutupQr"
+        style="@style/TombolPrimarySikuda"
+        android:layout_width="match_parent"
+        android:layout_marginTop="20dp"
+        android:text="Tutup" />
+</LinearLayout>

@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.anh_chocolatos.R
 import com.example.anh_chocolatos.anggota.detail.DetailAnggotaActivity
+import com.example.anh_chocolatos.anggota.qr.ScanQrActivity
 import com.example.anh_chocolatos.data.api.ApiClient
 import com.example.anh_chocolatos.data.model.AnggotaModel
 import com.example.anh_chocolatos.databinding.ActivityDataAnggotaBinding
@@ -167,15 +168,7 @@ class DataAnggotaActivity : AppCompatActivity() {
     }
 
     private fun bukaDetail(anggota: AnggotaModel) {
-        val intent = Intent(this, DetailAnggotaActivity::class.java)
-        intent.putExtra(DetailAnggotaActivity.EXTRA_ID, anggota.id)
-        intent.putExtra(DetailAnggotaActivity.EXTRA_NAMA, anggota.nama)
-        intent.putExtra(DetailAnggotaActivity.EXTRA_NIK, anggota.nik)
-        intent.putExtra(DetailAnggotaActivity.EXTRA_STATUS, anggota.status)
-        intent.putExtra(DetailAnggotaActivity.EXTRA_NO_ANGGOTA, anggota.noAnggota)
-        intent.putExtra(DetailAnggotaActivity.EXTRA_TELEPON, anggota.telepon)
-        intent.putExtra(DetailAnggotaActivity.EXTRA_ALAMAT, anggota.alamat)
-        startActivity(intent)
+        startActivity(DetailAnggotaActivity.buatIntent(this, anggota))
     }
 
     private fun setLoading(loading: Boolean) {
@@ -210,6 +203,11 @@ class DataAnggotaActivity : AppCompatActivity() {
         return when (item.itemId) {
             android.R.id.home -> {
                 onBackPressedDispatcher.onBackPressed()
+                true
+            }
+            // Pertemuan 14: buka kamera untuk scan QR kartu anggota
+            R.id.actionScanQr -> {
+                startActivity(Intent(this, ScanQrActivity::class.java))
                 true
             }
             else -> super.onOptionsItemSelected(item)

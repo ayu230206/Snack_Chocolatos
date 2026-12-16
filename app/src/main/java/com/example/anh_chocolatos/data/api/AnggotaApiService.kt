@@ -21,6 +21,10 @@ interface AnggotaApiService {
     // READ satu anggota -> GET /anggota?id=eq.x
     @GET("anggota")
     suspend fun getAnggotaById(@Query("id") id: String): List<AnggotaModel>
+    // Pertemuan 14: cari anggota dari hasil scan QR -> GET /anggota?no_anggota=eq.KUD-0457
+    @GET("anggota")
+    suspend fun getAnggotaByNo(@Query("no_anggota") noAnggota: String): List<AnggotaModel>
+
     // CREATE -> POST /anggota
     @Headers("Prefer: return=representation")
     @POST("anggota")

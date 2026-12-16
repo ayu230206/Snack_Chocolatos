@@ -8,4 +8,11 @@
         android:title="Search"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />
+
+    <!-- Pertemuan 14: scan QR kartu anggota -->
+    <item
+        android:id="@+id/actionScanQr"
+        android:icon="@drawable/ic_scan"
+        android:title="Scan QR Anggota"
+        app:showAsAction="always" />
 </menu>

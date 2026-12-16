@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pertemuan 14: Scan QR kartu anggota (CameraX PreviewView + ML Kit) -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    tools:context=".anggota.qr.ScanQrActivity">
+
+    <!-- Preview kamera -->
+    <androidx.camera.view.PreviewView
+        android:id="@+id/previewView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Bar atas: tombol kembali + judul -->
+    <ImageView
+        android:id="@+id/btnKembali"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_tombol_kembali"
+        android:contentDescription="Kembali"
+        android:padding="10dp"
+        android:src="@drawable/ic_arrow_back_dark"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/sikuda_teks" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/poppins_semibold"
+        android:shadowColor="#80000000"
+        android:shadowRadius="6"
+        android:text="Scan QR Anggota"
+        android:textColor="@color/sikuda_putih"
+        android:textSize="17sp"
+        app:layout_constraintBottom_toBottomOf="@id/btnKembali"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnKembali" />
+
+    <!-- Area deteksi (bingkai di tengah) -->
+    <View
+        android:id="@+id/viewBingkai"
+        android:layout_width="250dp"
+        android:layout_height="250dp"
+        android:background="@drawable/scan_border"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="18dp"
+        android:fontFamily="@font/poppins_medium"
+        android:shadowColor="#80000000"
+        android:shadowRadius="6"
+        android:text="Arahkan kamera ke QR kartu anggota"
+        android:textColor="@color/sikuda_putih"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toTopOf="@id/viewBingkai"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Alternatif: scan QR dari foto galeri -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnGaleri"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:backgroundTint="@color/sikuda_primary"
+        android:fontFamily="@font/poppins_medium"
+        android:paddingHorizontal="20dp"
+        android:text="Pilih dari Galeri"
+        android:textAllCaps="false"
+        android:textColor="@color/sikuda_putih"
+        android:textSize="13sp"
+        app:cornerRadius="24dp"
+        app:layout_constraintBottom_toTopOf="@id/cardHasil"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Hasil scan -->
+    <LinearLayout
+        android:id="@+id/cardHasil"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:background="@drawable/bg_hasil_scan"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_ikon_hijau"
+            android:contentDescription="QR"
+            android:padding="9dp"
+            android:src="@drawable/ic_qr" />
+
+        <TextView
+            android:id="@+id/tvScanResult"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/poppins_medium"
+            android:text="Menunggu QR Code..."
+            android:textColor="@color/sikuda_teks"
+            android:textSize="13sp" />
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="8dp"
+            android:indeterminateTint="@color/sikuda_primary"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
